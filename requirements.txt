@@ -1,0 +1,5 @@
+litellm
+json-repair
+pdfplumber
+python-dotenv
+pytest
