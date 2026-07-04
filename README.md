@@ -70,24 +70,50 @@ inputs/简历.* ─┘
 3. **`json_repair` 兜底解析** —— LLM 中文输出常产非法 JSON（未转义引号等），严格 `json.loads` 会崩；先严格解析，失败再用 `json_repair` 修复，配合重试。这是健壮性的核心。
 4. **Reflexion 反思循环** —— 生成后让模型对照 JD 自评分，不达标带反馈自主迭代（阈值 85、最多 3 轮，返回历史最佳）。这是本项目区别于「普通 LLM 流水线」的关键，也是简历最大亮点。
 
-## 四、快速开始
+## 四、快速开始（新手完整教程）
 
+### 前置要求
+- Python 3.10 或以上（`python --version` 检查）
+- 一个可用的大模型 API（OpenAI / Anthropic 官方，或第三方兼容中转站）
+
+### 第 1 步：获取代码 & 安装依赖
 ```bash
-# 1. 安装依赖（国内网络建议用阿里云镜像）
+git clone https://gitee.com/<你的用户名>/jd-agent.git
+cd jd-agent
+# 国内网络建议用阿里云镜像，否则易超时
 pip install -i https://mirrors.aliyun.com/pypi/simple -r requirements.txt
+```
 
-# 2. 配置 API：复制 .env.example 为 .env 并填入你的真实值
-#    LLM_MODEL / LLM_API_KEY / LLM_API_BASE / LLM_PROVIDER
+### 第 2 步：配置 API（关键）
+把 `.env.example` 复制成 `.env`，填入你自己的值：
+```bash
+# Windows PowerShell
+Copy-Item .env.example .env
+# macOS / Linux
+cp .env.example .env
+```
+然后编辑 `.env`：
+```ini
+LLM_MODEL=claude-sonnet-4-6          # 填你的 API 支持的模型名
+LLM_API_KEY=sk-你的真实密钥           # ← 必填
+LLM_API_BASE=https://你的代理地址/v1  # 官方 API 可留空
+LLM_PROVIDER=openai                  # 中转站是 OpenAI 兼容就填 openai；Anthropic 官方填 anthropic
+```
+> ⚠️ `.env` 已被 `.gitignore` 忽略，**密钥不会被提交**，放心填。
 
-# 3. 准备输入
-#    inputs/jd.txt      —— 目标岗位描述
-#    inputs/简历.pdf     —— 你的简历（或 inputs/简历.txt）
+### 第 3 步：准备输入
+- `inputs/jd.txt` —— 贴入目标岗位的招聘要求（岗位职责 + 任职要求）
+- `inputs/简历.txt` 或 `inputs/简历.pdf` —— 你的简历（扫描件 PDF 提不到字，请用 txt）
+- `inputs/头像.jpg` —— （可选）证件照，会自动嵌入简历左上角
 
-# 4. 运行
+### 第 4 步：运行
+```bash
 python main.py
 # 终端打印分析 JSON 与最终匹配度；output/优化简历.html 生成，浏览器打开即精美双栏简历。
+```
 
-# 5. 导出 PDF（可选）
+### 第 5 步：导出 PDF（可选）
+```bash
 python to_pdf.py          # 自动调用本机 Edge/Chrome 无头模式，生成 output/优化简历.pdf
 ```
 
@@ -100,11 +126,54 @@ python to_pdf.py          # 自动调用本机 Edge/Chrome 无头模式，生成
 ## 五、测试
 
 ```bash
-pytest -v      # 11 passed
+pytest -v      # 16 passed
 ```
 
 测试策略：`config` / `extractor` / `renderer` 走真实逻辑；`llm_client` 只测**健壮 JSON 解析**（不真调 API）；`agent` 用注入的假 `generate_fn` / `evaluate_fn` 验证**反思循环的控制逻辑**（达标即停、不达标不超过最大轮次）——不烧 token、稳定可复现。
 
-## 六、技术栈
+## 六、常见问题（FAQ）
 
-Python 3.10+ · litellm（调模型）· json-repair（健壮解析）· pdfplumber（PDF 提取）· python-dotenv（配置）· pytest（测试）
+- **报错 `未配置 LLM_API_KEY`** → 没建 `.env` 或没填 key。按第 2 步操作。
+- **报错 `model not found` / 404** → `.env` 里 `LLM_MODEL` 不是你的 API 支持的模型名，换成后台列出的准确名字。
+- **中转站是 OpenAI 兼容的，模型名要加前缀吗？** → 不用手动加。把 `LLM_PROVIDER=openai`，代码会自动拼成 `openai/模型名`。
+- **代理偶尔 502 / 超时** → 已内置重试（默认 3 次尝试），重试即可；持续失败检查 `LLM_API_BASE`。
+- **PDF 背景色丢了** → 若用手动 `Ctrl+P`，记得勾「背景图形」；或直接用 `python to_pdf.py`。
+- **PDF 是扫描件，提取不到文字** → 改用 `inputs/简历.txt` 手动整理文本。
+
+## 七、技术栈
+
+Python 3.10+ · litellm（调模型）· json-repair（健壮解析）· pdfplumber（PDF 提取）· python-dotenv（配置）· PyMuPDF（PDF 渲染）· pytest（测试）
+
+## 八、项目文档
+
+- `docs/面试问题与技术框架.md` —— 技术框架总览 + 面试问题清单（按主题分类）
+- `docs/面试准备.md` —— 面试话术、三大亮点、模拟问答
+- `docs/superpowers/specs/` —— 设计文档
+- `docs/superpowers/plans/` —— 实现计划
+
+## 九、目录结构
+
+```
+JD-Agent/
+├── config.py          # 配置读取
+├── extractor.py       # 文本提取（txt/pdf）
+├── llm_client.py      # 调模型 + json_repair 健壮解析（核心）
+├── prompts.py         # 中文提示词模板
+├── analyzer.py        # 第一步：分析
+├── generator.py       # 第二步：生成简历结构
+├── evaluator.py       # 反思：自评分
+├── agent.py           # 编排 + 反思循环（Agent 核心）
+├── renderer.py        # 渲染 HTML
+├── template.html      # 双栏简历模板
+├── to_pdf.py          # 一键 HTML→PDF
+├── main.py            # 命令行入口
+├── requirements.txt   # 依赖
+├── .env.example       # 配置模板（复制为 .env 填真实值）
+├── inputs/            # 放 jd.txt / 简历 / 头像（内容不进 git）
+├── output/            # 生成的简历（不进 git）
+└── tests/             # 单元测试（16 passed）
+```
+
+## 十、许可与声明
+
+本项目为个人学习作品。使用时请填入自己的 API 密钥；`.env` 及个人简历、照片均不纳入版本管理。
