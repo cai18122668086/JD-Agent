@@ -1,10 +1,23 @@
 """把简历结构渲染成 HTML。纯字符串拼接，不依赖模板引擎，便于讲解。"""
 import os
+import base64
 import html as _html
 
 
 def _esc(s) -> str:
     return _html.escape(str(s))
+
+
+def _avatar_block(avatar_path) -> str:
+    """把本地头像图片读成 base64 内嵌进 HTML。
+    内嵌而非外链：这样导出 PDF/换电脑打开都不丢图。图片不存在则返回空串（无头像照样渲染）。"""
+    if not avatar_path or not os.path.exists(avatar_path):
+        return ""
+    ext = os.path.splitext(avatar_path)[1].lower().lstrip(".") or "jpeg"
+    mime = "jpeg" if ext in ("jpg", "jpeg") else ext
+    with open(avatar_path, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
+    return f'<div class="avatar-wrap"><img src="data:image/{mime};base64,{b64}" alt="头像"></div>'
 
 
 def _list_items(items) -> str:
@@ -52,12 +65,13 @@ def _edu_block(items) -> str:
     return "".join(out)
 
 
-def render(resume_struct: dict, out_path: str) -> None:
+def render(resume_struct: dict, out_path: str, avatar_path: str = None) -> None:
     tpl_path = os.path.join(os.path.dirname(__file__), "template.html")
     with open(tpl_path, encoding="utf-8") as f:
         tpl = f.read()
     ji = resume_struct.get("job_intent", {})
     mapping = {
+        "{{avatar}}": _avatar_block(avatar_path),
         "{{name}}": _esc(resume_struct.get("name", "")),
         "{{gender_age}}": _esc(resume_struct.get("gender_age", "")),
         "{{contact}}": _contact_block(resume_struct.get("contact", {})),

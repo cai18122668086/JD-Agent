@@ -86,7 +86,16 @@ pip install -i https://mirrors.aliyun.com/pypi/simple -r requirements.txt
 # 4. 运行
 python main.py
 # 终端打印分析 JSON 与最终匹配度；output/优化简历.html 生成，浏览器打开即精美双栏简历。
+
+# 5. 导出 PDF（可选）
+python to_pdf.py          # 自动调用本机 Edge/Chrome 无头模式，生成 output/优化简历.pdf
 ```
+
+> **头像**：把证件照放到 `inputs/头像.jpg`，会自动以 base64 内嵌进简历左上角（导出 PDF 也不丢图）；不放则自动留空。
+>
+> **导出 PDF 的两种方式**：
+> 1. `python to_pdf.py`（推荐）——用 Chromium 内核打印，最忠实还原样式，Windows 自带 Edge 无需额外安装。
+> 2. 手动——浏览器打开 HTML → `Ctrl+P` → 目标选「另存为 PDF」→ 边距选「无」、**勾选「背景图形」**（否则粉蓝背景会丢），保存。
 
 ## 五、测试
 

@@ -1,4 +1,11 @@
 .env
 __pycache__/
 output/*.html
+output/*.pdf
 .superpowers/
+.preview/
+
+# 个人隐私：照片与简历内容不进 git
+inputs/头像.*
+inputs/简历.*
+inputs/jd.txt
