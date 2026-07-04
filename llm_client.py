@@ -34,6 +34,18 @@ def _parse_json_robust(content: str) -> dict:
         return result
 
 
+def _full_model(cfg) -> str:
+    """litellm 用 "provider/model" 前缀决定走哪家协议。
+    - 模型名已自带前缀（含 /）→ 尊重用户写法，原样返回；
+    - 否则用 .env 里的 LLM_PROVIDER 拼前缀，例如 openai/claude-sonnet-4-6。
+    第三方 OpenAI 兼容中转站：把 LLM_PROVIDER 设为 openai 即可。"""
+    if "/" in cfg.model:
+        return cfg.model
+    if cfg.provider:
+        return f"{cfg.provider}/{cfg.model}"
+    return cfg.model
+
+
 def complete_json(prompt: str, system_prompt: str = "", max_tokens: int = 4096,
                   retries: int = 2) -> dict:
     """让模型输出 JSON，带重试与健壮解析。"""
@@ -43,7 +55,7 @@ def complete_json(prompt: str, system_prompt: str = "", max_tokens: int = 4096,
          "content": (system_prompt + "\n\n只输出合法 JSON，不要解释，不要 markdown。").strip()},
         {"role": "user", "content": prompt},
     ]
-    kwargs = {"model": cfg.model, "messages": messages, "max_tokens": max_tokens,
+    kwargs = {"model": _full_model(cfg), "messages": messages, "max_tokens": max_tokens,
               "api_key": cfg.api_key}
     if cfg.api_base:
         kwargs["api_base"] = cfg.api_base
