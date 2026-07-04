@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>简历</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:"Microsoft YaHei","PingFang SC",sans-serif; color:#2a2a2a;
+         background:linear-gradient(135deg,#fce4ec 0%,#e3f2fd 100%); padding:24px; }
+  .page { max-width:820px; margin:0 auto; background:linear-gradient(135deg,#fdf1f4,#eef4fb);
+          display:flex; box-shadow:0 6px 30px rgba(0,0,0,.12); min-height:1000px; }
+  .left { width:34%; padding:36px 26px; }
+  .right { width:66%; padding:36px 34px; background:rgba(255,255,255,.55); }
+  .name { font-size:30px; font-weight:800; letter-spacing:3px; color:#1a1a1a; }
+  .ga { font-size:13px; color:#666; margin-top:6px; }
+  .lh { font-size:16px; font-weight:800; margin:26px 0 10px; color:#1a1a1a; }
+  .left p { font-size:13px; line-height:2; color:#333; }
+  .rh { display:flex; align-items:center; gap:8px; font-size:18px; font-weight:800;
+        color:#1a1a1a; margin:26px 0 14px; }
+  .rh:first-child { margin-top:0; }
+  .rh::before { content:"◆"; color:#5b8def; font-size:13px; }
+  .rh::after { content:""; flex:1; height:1px; background:#d8dde6; }
+  .entry { margin-bottom:16px; }
+  .entry-head { display:flex; justify-content:space-between; align-items:baseline; }
+  .entry-title { font-size:14.5px; font-weight:700; }
+  .entry-role { font-size:13px; font-weight:600; color:#5b8def; margin-left:6px; }
+  .entry-date { font-size:12.5px; color:#999; }
+  .tech { font-size:12.5px; color:#5b8def; margin:4px 0; font-weight:600; }
+  .right ul { margin:6px 0 0 18px; }
+  .right li { font-size:13px; line-height:1.75; color:#333; margin-bottom:3px; }
+  .adv li { list-style:none; margin-left:-18px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="left">
+    <div class="name">{{name}}</div>
+    <div class="ga">{{gender_age}}</div>
+    <div class="lh">联系方式</div>
+    {{contact}}
+    <div class="lh">求职信息</div>
+    {{job_intent}}
+    <div class="lh">资格证书</div>
+    <ul style="list-style:none">{{certificates}}</ul>
+  </div>
+  <div class="right">
+    <div class="rh">个人优势</div>
+    <ul class="adv">{{advantages}}</ul>
+    <div class="rh">工作经历</div>
+    {{work}}
+    <div class="rh">项目经历</div>
+    {{projects}}
+    <div class="rh">教育经历</div>
+    {{education}}
+  </div>
+</div>
+</body>
+</html>
