@@ -1,10 +1,17 @@
 <div align="center">
 
-# JD-Agent · 中文简历智能优化 Agent
+# 🤖 JD-Agent · 中文简历智能优化 Agent
 
-**读取目标岗位 JD 和你的简历 → AI 分析匹配差距 → 生成优化简历 → 反思循环自评迭代 → 输出精美双栏 HTML（可一键导出 PDF）**
+### 一个会「自我反思」的简历 Agent —— 投什么岗，就把简历往什么岗上打磨
 
-Python · LLM · RAG · FastAPI · Docker
+**读 JD 与简历 → AI 分析匹配差距 → 生成优化稿 → 反思循环自评迭代 → 输出精美双栏简历（一键导出 PDF）**
+
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
+![Agent](https://img.shields.io/badge/Agent-Reflexion%20%E5%8F%8D%E6%80%9D%E5%BE%AA%E7%8E%AF-5b8def)
+![RAG](https://img.shields.io/badge/RAG-FAISS%20%E6%A3%80%E7%B4%A2%E5%A2%9E%E5%BC%BA-e07a9e)
+![FastAPI](https://img.shields.io/badge/FastAPI-%E6%8E%A5%E5%8F%A3%E5%B1%82-009688?logo=fastapi&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-%E5%AE%B9%E5%99%A8%E5%8C%96-2496ED?logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-30%20passed-brightgreen)
 
 <img src="assets/demo.png" alt="生成的简历效果" width="720">
 
@@ -13,6 +20,8 @@ Python · LLM · RAG · FastAPI · Docker
 </div>
 
 ---
+
+> 💡 **它凭什么不一样？** 普通 LLM 简历工具「生成一次就交货」；JD-Agent 会**对照 JD 给自己打分，不达标就带着反馈自主再改一轮**——这才是 Agent 该有的自主性。再叠加 RAG 检索问答、FastAPI 接口、Docker 容器化，覆盖真实工程链路。
 
 ## ✨ 核心特性
 
