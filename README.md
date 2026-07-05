@@ -174,6 +174,37 @@ JD-Agent/
 └── tests/             # 单元测试（16 passed）
 ```
 
-## 十、许可与声明
+## 十、第二轮升级：FastAPI + RAG + Docker
+
+在核心功能（命令行 + 反思循环）之上追加三个升级，覆盖 Agent/RAG 岗位关键词。**现有核心逻辑零改动**，全部为叠加的新文件。
+
+### 1. HTTP 接口层（FastAPI）
+
+把 `run_agent` 包成 HTTP 接口，Pydantic 自动校验参数：
+
+```bash
+PYTHONIOENCODING=utf-8 PYTHONUTF8=1 python -m uvicorn api:app --port 8000
+```
+
+- `GET  /health` —— 健康检查
+- `POST /optimize` —— body: `{"jd": "...", "resume": "..."}`，跑分析 + 反思循环
+- `POST /ask` —— body: `{"jd": "...", "resume": "...", "question": "..."}`，RAG 检索增强问答
+
+### 2. RAG 检索增强问答
+
+把 JD 与简历切块 → 硅基流动 `bge-m3` 向量化 → FAISS 向量库检索最相关片段 → 交给 Claude 依据片段回答。相比把整篇塞给模型，检索只喂最相关段落，更准也更省 token。
+
+需在 `.env` 配 `EMBEDDING_API_KEY`（[siliconflow.cn](https://siliconflow.cn) 免费注册并实名认证）。RAG 模块在 `rag/` 包：`splitter`（切块）/ `embeddings`（向量化）/ `store`（建索引+检索）/ `qa`（问答编排）。
+
+### 3. Docker 容器化
+
+```bash
+docker build -t jd-agent:latest .
+docker run -d -p 8000:8000 --env-file .env jd-agent:latest   # 运行时用 --env-file 注入 key
+```
+
+> `.env` 不打进镜像（见 `.dockerignore`），密钥仅在运行时通过 `--env-file` 注入，保证镜像可安全分发。
+
+## 十一、许可与声明
 
 本项目为个人学习作品。使用时请填入自己的 API 密钥；`.env` 及个人简历、照片均不纳入版本管理。
