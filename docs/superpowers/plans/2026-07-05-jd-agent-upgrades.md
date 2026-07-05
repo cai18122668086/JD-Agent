@@ -545,11 +545,16 @@ cd "D:/ClaudeCode/JD-Agent" && git add rag/embeddings.py tests/test_rag_store.py
 - [ ] **步骤 1：在 `tests/test_rag_store.py` 末尾追加失败测试**
 
 用一个确定性的假 embedding：按关键词映射到不同向量，让检索排序可预测。
+**注意（LangChain 1.x 要求）：** 假 embedding 必须继承 `langchain_core.embeddings.Embeddings` 基类，否则 `FAISS.from_texts` 会把它当函数调用而报 `TypeError: object is not callable`。
 
 ```python
-class FakeEmbeddings:
+import pytest
+from langchain_core.embeddings import Embeddings
+
+
+class FakeEmbeddings(Embeddings):
     """把含'python'的文本映射到向量[1,0]，含'java'的映射到[0,1]，其余[0.5,0.5]。
-    实现 LangChain Embeddings 接口所需的两个方法。"""
+    必须继承 Embeddings 基类，FAISS 才认它。"""
     def _vec(self, text):
         t = text.lower()
         if "python" in t:
