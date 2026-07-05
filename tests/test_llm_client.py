@@ -34,3 +34,17 @@ def test_parse_unescaped_quote():
     result = _parse_json_robust(bad)
     assert isinstance(result, dict)
     assert "reason" in result
+
+
+def test_complete_text_returns_stripped_content(monkeypatch):
+    import llm_client
+    from types import SimpleNamespace
+
+    def fake_completion(**kwargs):
+        msg = SimpleNamespace(content="  你好，我是答案  ")
+        return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+
+    monkeypatch.setattr(llm_client.litellm, "completion", fake_completion)
+    monkeypatch.setenv("LLM_API_KEY", "sk-test")
+    out = llm_client.complete_text("问题", system_prompt="你是助手")
+    assert out == "你好，我是答案"
