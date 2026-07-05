@@ -10,7 +10,12 @@ inputs/头像.*
 inputs/简历.*
 inputs/jd.txt
 
-# 开发笔记 & 面试备料：仅本地留存（含面试要点/自述话术/标准答案，不对外公开）
+# 开发笔记 & 面试备料 & 交接/设计文档：仅本地留存（含个人隐私/自述话术/设计过程，不对外公开）
 docs/开发笔记.md
 docs/面试准备.md
 docs/面试问题与技术框架.md
+docs/Gitee推送指南.md
+docs/superpowers/
+交接文档.md
+JD-Agent交接文档-v2.md
+JD-Agent交接文档-v3.md
