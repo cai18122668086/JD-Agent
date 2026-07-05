@@ -1,0 +1,13 @@
+# 不打进镜像：真实密钥、隐私文件、缓存、git、测试与文档
+.env
+inputs/
+output/
+__pycache__/
+*.pyc
+.git/
+.gitignore
+.pytest_cache/
+.preview/
+tests/
+docs/
+*.md
