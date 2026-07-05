@@ -23,7 +23,7 @@ HTML = r"""<!DOCTYPE html>
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   body { font-family:"Microsoft YaHei","PingFang SC",sans-serif;
-         background:linear-gradient(135deg,#fdf1f4,#eef4fb); padding:44px 48px; color:#2a2a2a; }
+         background:linear-gradient(135deg,#fdf1f4,#eef4fb); padding:44px 48px 30px; color:#2a2a2a; }
   .wrap { width:1180px; margin:0 auto; }
   h1 { font-size:26px; font-weight:800; color:#1a1a1a; letter-spacing:1px; }
   h1 .sub { font-size:15px; font-weight:600; color:#5b8def; margin-left:12px; }
@@ -65,7 +65,7 @@ HTML = r"""<!DOCTYPE html>
         box-shadow:0 2px 7px rgba(0,0,0,.06); flex:1; text-align:center; }
   .ep .m { display:inline-block; font-size:10.5px; color:#fff; background:#7b95c8; border-radius:5px;
            padding:1px 7px; margin-right:5px; font-weight:700; }
-  .foot { font-size:12px; color:#999; margin-top:22px; text-align:center; }
+  .foot { font-size:12px; color:#999; margin-top:18px; text-align:center; }
 </style>
 </head>
 <body>
@@ -156,7 +156,7 @@ def main():
     cmd = [
         browser, "--headless", "--disable-gpu",
         "--hide-scrollbars", "--force-device-scale-factor=2",
-        "--window-size=1300,900",
+        "--window-size=1300,858",
         f"--screenshot={os.path.abspath(png_path)}",
         file_url,
     ]
