@@ -126,10 +126,12 @@ python to_pdf.py          # 自动调用本机 Edge/Chrome 无头模式，生成
 ## 五、测试
 
 ```bash
-pytest -v      # 16 passed
+pytest -v      # 30 passed
 ```
 
 测试策略：`config` / `extractor` / `renderer` 走真实逻辑；`llm_client` 只测**健壮 JSON 解析**（不真调 API）；`agent` 用注入的假 `generate_fn` / `evaluate_fn` 验证**反思循环的控制逻辑**（达标即停、不达标不超过最大轮次）——不烧 token、稳定可复现。
+
+第二轮升级的测试同样离线可复现：`api`（FastAPI TestClient 进程内测，mock 掉业务逻辑，不真调 LLM）；`rag_splitter`（切块纯函数）；`rag_store`（注入继承 `Embeddings` 基类的假向量，验证 FAISS 建索引与检索排序）；`rag_qa`（注入假 `build_fn`/`retrieve_fn`/`llm_fn` 验证问答编排）。
 
 ## 六、常见问题（FAQ）
 
@@ -143,6 +145,8 @@ pytest -v      # 16 passed
 ## 七、技术栈
 
 Python 3.10+ · litellm（调模型）· json-repair（健壮解析）· pdfplumber（PDF 提取）· python-dotenv（配置）· PyMuPDF（PDF 渲染）· pytest（测试）
+
+**第二轮升级新增：** FastAPI + Pydantic（HTTP 接口层）· uvicorn（ASGI 服务器）· LangChain（text-splitters 切块 / openai embedding 封装 / community 向量库）· FAISS（向量检索）· 硅基流动 `BAAI/bge-m3`（embedding）· Docker（容器化）
 
 ## 八、项目文档
 
@@ -167,11 +171,15 @@ JD-Agent/
 ├── template.html      # 双栏简历模板
 ├── to_pdf.py          # 一键 HTML→PDF
 ├── main.py            # 命令行入口
+├── api.py             # FastAPI 接口层（/health、/optimize、/ask）
+├── rag/               # RAG 包：splitter 切块 / embeddings 向量化 / store 建索引检索 / qa 问答编排
+├── Dockerfile         # 容器化定义（python:3.10-slim + uvicorn 入口）
+├── .dockerignore      # 镜像排除规则（.env / inputs / 缓存 / 测试 / 文档）
 ├── requirements.txt   # 依赖
 ├── .env.example       # 配置模板（复制为 .env 填真实值）
 ├── inputs/            # 放 jd.txt / 简历 / 头像（内容不进 git）
 ├── output/            # 生成的简历（不进 git）
-└── tests/             # 单元测试（16 passed）
+└── tests/             # 单元测试（30 passed）
 ```
 
 ## 十、第二轮升级：FastAPI + RAG + Docker
