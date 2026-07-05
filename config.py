@@ -12,6 +12,9 @@ class Config:
     api_key: str
     api_base: str
     provider: str
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_api_key: str = ""
+    embedding_api_base: str = "https://api.siliconflow.cn/v1"
 
 
 def load_config() -> Config:
@@ -23,4 +26,7 @@ def load_config() -> Config:
         api_key=api_key,
         api_base=os.getenv("LLM_API_BASE", ""),
         provider=os.getenv("LLM_PROVIDER", "anthropic"),
+        embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3"),
+        embedding_api_key=os.getenv("EMBEDDING_API_KEY", ""),
+        embedding_api_base=os.getenv("EMBEDDING_API_BASE", "https://api.siliconflow.cn/v1"),
     )
