@@ -9,3 +9,6 @@ output/*.pdf
 inputs/头像.*
 inputs/简历.*
 inputs/jd.txt
+
+# 开发笔记：仅本地留存（含面试要点/设计决策，不对外公开）
+docs/开发笔记.md
